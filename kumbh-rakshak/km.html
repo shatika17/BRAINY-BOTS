@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kumbh Rakshak - Pilgrim Safety</title>
+  
+  <!-- Web App Manifest (Inline via Data URI) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Kumbh%20Rakshak%22%2C%22short_name%22%3A%22KumbhRakshak%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FFF8F1%22%2C%22theme_color%22%3A%22%231B1F3B%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20512%20512'%20fill%3D'%23C92A2A'%3E%3Ccircle%20cx%3D'256'%20cy%3D'256'%20r%3D'240'%20fill%3D'%231B1F3B'%2F%3E%3Cpath%20d%3D'M256%20100%20L370%20380%20L256%20320%20L142%20380%20Z'%20fill%3D'%23C92A2A'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <meta name="theme-color" content="#1B1F3B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM & VARIABLES
+       ===================================================================== */
+    :root {
+      --bg-warm: #FFF8F1;
+      --card-bg: #FFFFFF;
+      --card-border: #EADFD3;
+      --header-indigo: #1B1F3B;
+      --sos-red: #C92A2A;
+      --sos-red-light: #FFE3E3;
+      --sos-red-dark: #A61E1E;
+      --crowd-green: #B2F2BB;
+      --crowd-green-dark: #2B8A3E;
+      --crowd-yellow: #FFE066;
+      --crowd-yellow-dark: #E67700;
+      --crowd-red: #FFA8A8;
+      --crowd-red-text: #960D0D;
+      --text-main: #212529;
+      --text-muted: #6C757D;
+      --radius: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: var(--font-sans);
+    }
+
+    body {
+      background-color: #ECE5DE;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-main);
+    }
+
+    /* 390x844 Centred Frame */
+    #app-container {
+      width: 100%;
+      max-width: 390px;
+      height: 100vh;
+      max-height: 844px;
+      background: var(--bg-warm);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      border-radius: 28px;
+    }
+
+    @media (max-width: 480px) {
+      body { background: var(--bg-warm); }
+      #app-container {
+        max-height: 100vh;
+        border-radius: 0;
+      }
+    }
+
+    /* =====================================================================
+       HEADER
+       ===================================================================== */
+    header {
+      background: var(--header-indigo);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .status-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: #40C057;
+      color: #103817;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: var(--crowd-yellow);
+      color: #5c3b00;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-header-icon {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       VIEW CONTAINER
+       ===================================================================== */
+    main#screen-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 74px; /* clearance for nav */
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .screen {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.18s ease forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       CARDS & COMMON UI
+       ===================================================================== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .alert-banner {
+      background: var(--sos-red-light);
+      border-left: 4px solid var(--sos-red);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      color: #791111;
+      font-weight: 600;
+    }
+
+    .btn-sos-big {
+      background: var(--sos-red);
+      color: white;
+      border: none;
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(201, 42, 42, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .btn-sos-big:active {
+      background: var(--sos-red-dark);
+      transform: scale(0.99);
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tile {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-height: 84px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.1s, border-color 0.1s;
+    }
+
+    .tile:active {
+      transform: scale(0.98);
+      border-color: #b5a494;
+    }
+
+    .tile-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .tile-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* =====================================================================
+       BOTTOM NAVIGATION BAR
+       ===================================================================== */
+    nav#tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 60;
+    }
+
+    .tab-item {
+      flex: 1;
+      height: 100%;
+      min-width: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      transition: stroke 0.2s;
+    }
+
+    .tab-item.active {
+      color: var(--sos-red);
+    }
+
+    /* =====================================================================
+       SCREEN 2: SOS SCREEN
+       ===================================================================== */
+    .sos-ring-wrapper {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 16px auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sos-progress-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .sos-progress-bg {
+      fill: none;
+      stroke: #F1D4D4;
+      stroke-width: 8;
+    }
+
+    .sos-progress-bar {
+      fill: none;
+      stroke: var(--sos-red);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 603; /* 2 * PI * 96 */
+      stroke-dashoffset: 603;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    .sos-button-main {
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      background: var(--sos-red);
+      color: white;
+      border: none;
+      font-weight: 900;
+      font-size: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(201, 42, 42, 0.4);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .sos-button-main:active {
+      transform: scale(0.97);
+    }
+
+    .sos-hold-hint {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+    .badge-green { background: var(--crowd-green); color: var(--crowd-green-dark); }
+    .badge-yellow { background: var(--crowd-yellow); color: var(--crowd-yellow-dark); }
+    .badge-red { background: var(--crowd-red); color: var(--crowd-red-text); }
+
+    /* =====================================================================
+       SCREEN 3: NEAREST HELP & SVG MAP
+       ===================================================================== */
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: #F1ECE6;
+      border: 1px solid #D6CBC1;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 40px;
+    }
+
+    .chip.active {
+      background: var(--header-indigo);
+      color: white;
+      border-color: var(--header-indigo);
+    }
+
+    .map-card-canvas {
+      width: 100%;
+      height: 240px;
+      background: #E8F0E6;
+      border-radius: var(--radius);
+      border: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .service-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #F1ECE6;
+    }
+    .service-item:last-child { border-bottom: none; }
+
+    .btn-action {
+      background: var(--header-indigo);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* =====================================================================
+       SCREEN 4: KID SAFETY BAND
+       ===================================================================== */
+    .kid-map-area {
+      width: 100%;
+      height: 210px;
+      background: #F8F4EE;
+      border-radius: var(--radius);
+      border: 1px solid var(--card-border);
+      position: relative;
+      margin: 10px 0;
+    }
+
+    .slider-box {
+      margin: 12px 0;
+    }
+    .slider-box input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: #D8CEBE;
+      outline: none;
+      accent-color: var(--sos-red);
+    }
+
+    /* =====================================================================
+       SCREEN 5: CROWD MAP (3x3 GRID)
+       ===================================================================== */
+    .crowd-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .crowd-cell {
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 68px;
+      border: 1px solid rgba(0,0,0,0.08);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .crowd-cell.level-green {
+      background: var(--crowd-green);
+      color: #1a4d25;
+    }
+    .crowd-cell.level-yellow {
+      background: var(--crowd-yellow);
+      color: #5c3b00;
+    }
+    .crowd-cell.level-red {
+      background: var(--sos-red);
+      color: #FFFFFF;
+    }
+
+    .crowd-cell-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .crowd-cell-status {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .crowd-cell-count {
+      font-size: 0.65rem;
+      opacity: 0.85;
+    }
+
+    /* =====================================================================
+       MODALS & SHEETS
+       ===================================================================== */
+    .sheet-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+    }
+    .sheet-overlay.open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      background: #FFFFFF;
+      width: 100%;
+      border-radius: 20px 20px 0 0;
+      padding: 20px;
+      max-height: 85%;
+      overflow-y: auto;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.18);
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      background: #F1ECE6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    /* Full-screen Panic Modal */
+    #panic-modal {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--sos-red);
+      color: white;
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+    }
+    #panic-modal.active {
+      display: flex;
+      animation: pulseAlert 1s infinite alternate;
+    }
+    @keyframes pulseAlert {
+      from { background: #C92A2A; }
+      to { background: #8B0000; }
+    }
+
+    /* Form Controls */
+    .input-field {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #D6CBC1;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      background: #FAF8F5;
+    }
+
+    .select-field {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #D6CBC1;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      background: #FAF8F5;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: absolute;
+      top: 70px;
+      left: 16px;
+      right: 16px;
+      background: #212529;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 150;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- TOAST POPUP -->
+    <div id="toast">Alert message</div>
+
+    <!-- HEADER -->
+    <header>
+      <div class="header-left">
+        <span class="brand-title" id="txt-app-title">Kumbh Rakshak</span>
+        <span id="network-pill" class="status-pill">Offline ready</span>
+      </div>
+      <div class="header-actions">
+        <!-- Quick Language selector -->
+        <select id="lang-switch" class="btn-header-icon" style="width: auto; padding: 0 6px; font-size: 0.72rem; border-radius: 12px; background: rgba(255,255,255,0.18);">
+          <option value="en" selected>EN</option>
+          <option value="hi">हिंदी</option>
+          <option value="kn">ಕನ್ನಡ</option>
+        </select>
+        <!-- Settings button -->
+        <button id="btn-open-settings" class="btn-header-icon" title="Settings" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEWPORT -->
+    <main id="screen-viewport">
+
+      <!-- ==========================================
+           1. HOME SCREEN
+           ========================================== -->
+      <section id="screen-home" class="screen active">
+        <div style="margin-bottom: 14px;">
+          <h2 id="txt-greeting" style="font-size: 1.4rem; font-weight: 800; color: #1B1F3B;">Namaste, stay safe</h2>
+          <p id="txt-offline-sub" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Everything below works without internet.</p>
+        </div>
+
+        <!-- Live crowd alert banner -->
+        <div id="home-crowd-alert" class="alert-banner">
+          Crowd alert: Market Chowk is full. Use Gate 4 and the Parking Zone road.
+        </div>
+
+        <!-- Big Emergency SOS Button -->
+        <button id="home-sos-btn" class="btn-sos-big">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span id="txt-emergency-sos">Emergency SOS</span>
+        </button>
+
+        <!-- 2x2 Grid -->
+        <div class="grid-2x2">
+          <div class="tile" onclick="App.navigateTo('screen-help')">
+            <div>
+              <div class="tile-title" id="txt-tile-help">Nearest help</div>
+              <div class="tile-subtitle">Toilets, water, medical</div>
+            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--header-indigo); text-align: right;">View map →</div>
+          </div>
+          <div class="tile" onclick="App.navigateTo('screen-kid')">
+            <div>
+              <div class="tile-title" id="txt-tile-kid">Kid safety band</div>
+              <div id="home-kids-connected" class="tile-subtitle">1 child connected</div>
+            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: #2B8A3E; text-align: right;">In Safe Zone ✓</div>
+          </div>
+          <div class="tile" onclick="App.navigateTo('screen-map')">
+            <div>
+              <div class="tile-title" id="txt-tile-crowd">Crowd map</div>
+              <div id="home-crowd-updated" class="tile-subtitle">Updated 2 min ago</div>
+            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: #E67700; text-align: right;">Live grid →</div>
+          </div>
+          <div class="tile" onclick="App.navigateTo('screen-map', {focusAmbulance: true})">
+            <div>
+              <div class="tile-title" id="txt-tile-ambulance">Ambulance route</div>
+              <div class="tile-subtitle">Avoids red zones</div>
+            </div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--header-indigo); text-align: right;">Safe route →</div>
+          </div>
+        </div>
+
+        <!-- Lost Someone Card -->
+        <div class="card">
+          <div class="card-title" id="txt-lost-title">Lost someone?</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 10px;">
+            Scan a pilgrim wristband QR code or visit the nearest Lost &amp; Found booth near Sector 3 Police Station.
+          </p>
+          <button class="btn-action" style="background: #F1ECE6; color: var(--text-main);" onclick="App.showLostFoundInfo()">
+            View Lost &amp; Found Booths
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           2. SOS SCREEN
+           ========================================== -->
+      <section id="screen-sos" class="screen">
+        <div style="text-align: center; margin-bottom: 12px;">
+          <h2 style="font-size: 1.3rem; font-weight: 800;">Press and hold to send</h2>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Sends your location by SMS. No internet needed.</p>
+        </div>
+
+        <!-- Huge Red Circular Button with Hold Ring -->
+        <div class="sos-ring-wrapper">
+          <svg class="sos-progress-svg" viewBox="0 0 200 200">
+            <circle class="sos-progress-bg" cx="100" cy="100" r="92"></circle>
+            <circle id="sos-progress-circle" class="sos-progress-bar" cx="100" cy="100" r="92"></circle>
+          </svg>
+          <button id="btn-send-sos" class="sos-button-main">
+            <span>SEND SOS</span>
+            <span class="sos-hold-hint">Hold 1.5s</span>
+          </button>
+        </div>
+
+        <!-- Location Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <div class="card-title" style="margin-bottom: 0;">Your location</div>
+            <span id="gps-status-badge" class="badge-pill badge-green">GPS found</span>
+          </div>
+          <div id="sos-lat-lon" style="font-family: monospace; font-size: 0.86rem; color: #212529; margin-top: 4px;">
+            25.4358 N, 81.8463 E
+          </div>
+          <div id="sos-named-place" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+            near Market Chowk, Sector 4
+          </div>
+        </div>
+
+        <!-- Contact recipient list -->
+        <div class="card">
+          <div class="card-title">Will be sent to</div>
+          <div style="font-size: 0.82rem; line-height: 1.6; color: var(--text-main);">
+            <div><strong>Police:</strong> 100 &nbsp;|&nbsp; <strong>Ambulance:</strong> 108</div>
+            <div><strong>Family Contact:</strong> <span id="sos-family-contact-display">+91 98765 43210</span></div>
+          </div>
+        </div>
+
+        <!-- Signal Notice & History -->
+        <div class="card">
+          <div class="card-title">If there is no signal</div>
+          <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+            Message waits on your phone and automatically sends when the cellular network returns.
+          </p>
+          <div id="sos-queue-list" style="margin-top: 10px; border-top: 1px solid #ECE3D7; padding-top: 8px;">
+            <!-- Queued / sent items populated here -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           3. NEAREST HELP SCREEN
+           ========================================== -->
+      <section id="screen-help" class="screen">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 10px;">Nearest help</h2>
+
+        <!-- Chips -->
+        <div class="filter-chips">
+          <button class="chip active" onclick="App.filterHelp('Toilet', this)">Toilet</button>
+          <button class="chip" onclick="App.filterHelp('Water', this)">Water</button>
+          <button class="chip" onclick="App.filterHelp('Medical', this)">Medical</button>
+          <button class="chip" onclick="App.filterHelp('Police', this)">Police</button>
+          <button class="chip" onclick="App.filterHelp('Shelter', this)">Shelter</button>
+        </div>
+
+        <!-- Offline SVG Map -->
+        <div class="map-card-canvas">
+          <div style="position: absolute; top: 8px; left: 10px; background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700; z-index: 10;">
+            Offline map
+          </div>
+          <svg id="mela-svg-map" viewBox="0 0 500 320" style="width: 100%; height: 100%;">
+            <!-- Rendered by MapService -->
+          </svg>
+        </div>
+
+        <!-- Help Route Card -->
+        <div class="card" id="selected-service-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div id="help-service-name" style="font-weight: 800; font-size: 1.05rem;">First Aid Post</div>
+              <div id="help-service-place" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Market Chowk | 3 min walk</div>
+            </div>
+            <div id="help-service-dist" style="font-size: 1.1rem; font-weight: 800; color: var(--header-indigo);">180 m</div>
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn-action" onclick="App.startWalkingRoute()">
+              Start walking route
+            </button>
+          </div>
+        </div>
+
+        <!-- List of Nearest Services -->
+        <div class="card">
+          <div class="card-title">All nearby points</div>
+          <div id="nearby-services-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           4. KID SAFETY BAND SCREEN
+           ========================================== -->
+      <section id="screen-kid" class="screen">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 10px;">Kid safety band</h2>
+
+        <!-- Kid Geofence Alert (Hidden by default) -->
+        <div id="kid-geofence-alert" class="alert-banner" style="display: none;">
+          <span id="kid-alert-text">Riya moved outside the safe zone!</span>
+        </div>
+
+        <!-- Child Profile & Status Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <div style="font-size: 1.05rem; font-weight: 800;" id="kid-card-name">Riya, age 6</div>
+            <span id="kid-band-status" class="badge-pill badge-green">Band connected</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">
+            Band ID: #1000 &nbsp;|&nbsp; Battery: <span id="kid-battery-level">82%</span> &nbsp;|&nbsp; Seen: <span id="kid-last-seen">just now</span>
+          </div>
+        </div>
+
+        <!-- Safe Zone SVG Canvas -->
+        <div class="kid-map-area">
+          <svg id="kid-radar-svg" viewBox="0 0 350 210" style="width: 100%; height: 100%;">
+            <!-- Rendered via BandService: radar circles, meeting point, and kid position -->
+          </svg>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+          <div class="slider-box">
+            <div style="display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px;">
+              <span>Safe zone radius</span>
+              <span id="safe-zone-val">100 m</span>
+            </div>
+            <input type="range" id="safe-zone-slider" min="50" max="500" step="10" value="100" />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <button class="btn-action" style="background: #F1ECE6; color: var(--text-main);" onclick="BandService.ringBand()">
+              Ring the band
+            </button>
+            <button class="btn-action" style="background: var(--sos-red);" onclick="App.alertVolunteers()">
+              Alert volunteers
+            </button>
+          </div>
+        </div>
+
+        <!-- Hardware & Simulation Control -->
+        <div class="card" style="background: #FAF8F5;">
+          <div class="card-title">Band connection &amp; simulation</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+            <button class="chip" onclick="BandService.connectRealBand()">Connect Real Band (BLE)</button>
+            <button class="chip" onclick="BandService.simulateWander()">Simulate wander</button>
+            <button class="chip" onclick="BandService.simulatePanic()">Simulate panic</button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ==========================================
+           5. CROWD MAP SCREEN
+           ========================================== -->
+      <section id="screen-map" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 800;">Crowd map</h2>
+            <div id="drone-status-text" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Live from drone | 10 sec ago</div>
+          </div>
+          <span id="drone-status-pill" class="badge-pill badge-green">Drone online</span>
+        </div>
+
+        <!-- 3x3 Crowd Grid -->
+        <div class="crowd-3x3" id="crowd-grid-3x3">
+          <!-- Populated from DroneService -->
+        </div>
+
+        <!-- Ambulance Route Card -->
+        <div class="card">
+          <div class="card-title">Ambulance route</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px;">
+            <div>
+              <label style="font-size: 0.72rem; color: var(--text-muted);">Start</label>
+              <select id="amb-start-node" class="select-field" style="margin-bottom: 0; padding: 6px 8px; font-size: 0.8rem;"></select>
+            </div>
+            <div>
+              <label style="font-size: 0.72rem; color: var(--text-muted);">Destination</label>
+              <select id="amb-dest-node" class="select-field" style="margin-bottom: 0; padding: 6px 8px; font-size: 0.8rem;"></select>
+            </div>
+          </div>
+
+          <div style="background: #F8F4EE; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Optimal route (avoids heavy crowd):</div>
+            <div id="amb-path-display" style="font-weight: 800; font-size: 0.9rem; color: var(--header-indigo); margin-top: 4px;">
+              Main Gate → Parking → Police Jn → Hospital
+            </div>
+            <div id="amb-path-warning" style="font-size: 0.74rem; color: var(--sos-red); font-weight: 700; margin-top: 4px;">
+              Avoids the red zone at Sangam Ghat.
+            </div>
+          </div>
+          <button class="btn-action" onclick="App.previewAmbulanceOnMap()">Show on offline map</button>
+        </div>
+
+        <!-- Pilgrim Advice Card -->
+        <div class="card">
+          <div class="card-title">Advice for pilgrims</div>
+          <p id="crowd-pilgrim-advice" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.45;">
+            Sangam Ghat is currently crowded. If visiting with elders or children, consider waiting at Shelter Area or using Gate 4.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==========================================
+         BOTTOM TAB NAVIGATION
+         ========================================== -->
+    <nav id="tab-bar">
+      <button class="tab-item active" data-tab="screen-home" onclick="App.navigateTo('screen-home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+        <span id="tab-txt-home">Home</span>
+      </button>
+      <button class="tab-item" data-tab="screen-help" onclick="App.navigateTo('screen-help')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span id="tab-txt-help">Help</span>
+      </button>
+      <button class="tab-item" data-tab="screen-sos" onclick="App.navigateTo('screen-sos')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        <span id="tab-txt-sos">SOS</span>
+      </button>
+      <button class="tab-item" data-tab="screen-kid" onclick="App.navigateTo('screen-kid')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+        <span id="tab-txt-kid">Kid</span>
+      </button>
+      <button class="tab-item" data-tab="screen-map" onclick="App.navigateTo('screen-map')">
+        <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span id="tab-txt-map">Map</span>
+      </button>
+    </nav>
+
+    <!-- ==========================================
+         SETTINGS / ADMIN BOTTOM SHEET
+         ========================================== -->
+    <div id="settings-sheet" class="sheet-overlay">
+      <div class="sheet-panel">
+        <div class="sheet-header">
+          <h3 style="font-weight: 800;">Settings &amp; Simulation</h3>
+          <button class="close-btn" onclick="App.toggleSettings(false)">&times;</button>
+        </div>
+
+        <label style="font-size: 0.78rem; font-weight: 700;">Family contact phone (SMS SOS)</label>
+        <input type="tel" id="cfg-family-phone" class="input-field" value="+91 98765 43210" />
+
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.78rem; font-weight: 700;">Simulate Network Offline</label>
+          <div style="display: flex; gap: 8px; margin-top: 6px;">
+            <button class="chip" id="btn-toggle-offline" onclick="App.toggleSimulatedOffline()">Simulate Airplane Mode</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 0.78rem; font-weight: 700;">10-Second Guided Demo</label>
+          <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 6px;">
+            Triggers a red crowd alert, re-routes the ambulance, wanders the child past the safe boundary, and queues an offline SOS.
+          </p>
+          <button class="btn-action" onclick="App.runGuidedDemo()">Run 10s Demo</button>
+        </div>
+
+        <div style="border-top: 1px solid #ECE3D7; padding-top: 12px;">
+          <label style="font-size: 0.78rem; font-weight: 700;">Admin: Override Crowd Count</label>
+          <div style="display: flex; gap: 6px; margin-top: 6px;">
+            <select id="admin-zone-select" class="select-field" style="margin-bottom:0;"></select>
+            <input type="number" id="admin-zone-count" class="input-field" placeholder="e.g. 520" style="margin-bottom:0; width: 90px;" />
+            <button class="chip active" onclick="App.adminSetCount()">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         FULL-SCREEN PANIC ALERT MODAL
+         ========================================== -->
+    <div id="panic-modal">
+      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" style="margin-bottom: 16px;">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <h1 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 8px;">BAND PANIC ALERT!</h1>
+      <p style="font-size: 1rem; line-height: 1.4; margin-bottom: 24px;">
+        Child pressed the hardware panic button on Band #1000.<br/>
+        <strong>Location:</strong> Triveni Ghat Steps
+      </p>
+      <button class="btn-action" style="background: white; color: var(--sos-red); font-size: 1.05rem;" onclick="BandService.dismissPanic()">
+        Acknowledge &amp; Dispatch Team
+      </button>
+    </div>
+
+  </div> <!-- /#app-container -->
+
+  <!-- =====================================================================
+       APPLICATION SCRIPTS & LOGIC
+       ===================================================================== -->
+  <script>
+    /* ===================================================================
+       README / HARDWARE INTEGRATION SPECIFICATION:
+       -------------------------------------------------------------------
+       1. ESP32 Band Web Bluetooth:
+          - Service UUID: "0000ffe0-0000-1000-8000-00805f9b34fb"
+          - Characteristic UUID: "0000ffe1-0000-1000-8000-00805f9b34fb" (Notify / Read)
+          - String packet format: "x,y,battery,panic" (e.g. "185,160,82,0" or "240,290,75,1")
+          - The BandService class below provides a clean drop-in bluetooth reader
+            with full simulator fallback.
+
+       2. Drone YOLO People Counting Backend:
+          - Endpoint can push via Server-Sent Events (SSE) or WebSockets.
+          - Call `DroneService.updateFromDrone({"Sangam Ghat": 520, "Market Chowk": 340})`
+          - Zones map to the 9 primary junctions defined in GraphService.
+       =================================================================== */
+
+    // --- TRANSLATIONS (EN / HI / KN) ---
+    const TRANSLATIONS = {
+      en: {
+        appTitle: "Kumbh Rakshak",
+        greeting: "Namaste, stay safe",
+        offlineSub: "Everything below works without internet.",
+        emergencySos: "Emergency SOS",
+        offlineReady: "Offline ready",
+        offlineUsingSaved: "Offline - using saved data",
+        tileHelp: "Nearest help",
+        tileKid: "Kid safety band",
+        tileCrowd: "Crowd map",
+        tileAmb: "Ambulance route",
+        lostTitle: "Lost someone?",
+        tabHome: "Home",
+        tabHelp: "Help",
+        tabSos: "SOS",
+        tabKid: "Kid",
+        tabMap: "Map"
+      },
+      hi: {
+        appTitle: "कुंभ रक्षक",
+        greeting: "नमस्ते, सुरक्षित रहें",
+        offlineSub: "नीचे दी गई सभी सुविधाएं बिना इंटरनेट के काम करती हैं।",
+        emergencySos: "आपातकालीन एसओएस",
+        offlineReady: "ऑफ़लाइन तैयार",
+        offlineUsingSaved: "ऑफ़लाइन - सहेजे गए डेटा का उपयोग",
+        tileHelp: "निकटतम सहायता",
+        tileKid: "बाल सुरक्षा बैंड",
+        tileCrowd: "भीड़ नक्शा",
+        tileAmb: "एम्बुलेंस मार्ग",
+        lostTitle: "कोई खो गया है?",
+        tabHome: "होम",
+        tabHelp: "सहायता",
+        tabSos: "एसओएस",
+        tabKid: "बच्चा",
+        tabMap: "नक्शा"
+      },
+      kn: {
+        appTitle: "ಕುಂಭ ರಕ್ಷಕ",
+        greeting: "ನಮಸ್ಕಾರ, ಸುರಕ್ಷಿತವಾಗಿರಿ",
+        offlineSub: "ಕೆಳಗಿನ ಪ್ರತಿಯೊಂದೂ ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.",
+        emergencySos: "ತುರ್ತು ಎಸ್ಒಎಸ್",
+        offlineReady: "ಆಫ್‌ಲೈನ್ ಸಿದ್ಧ",
+        offlineUsingSaved: "ಆಫ್‌ಲೈನ್ - ಉಳಿಸಿದ ಮಾಹಿತಿ ಬಳಕೆ",
+        tileHelp: "ಸಮೀಪದ ಸಹಾಯ",
+        tileKid: "ಮಕ್ಕಳ ರಕ್ಷಾ ಬ್ಯಾಂಡ್",
+        tileCrowd: "ಜನಸಂದಣಿ ನಕ್ಷೆ",
+        tileAmb: "ಆಂಬ್ಯುಲೆನ್ಸ್ ಮಾರ್ಗ",
+        lostTitle: "ಯಾರಾದರೂ ಕಳೆದುಹೋಗಿದ್ದಾರಾ?",
+        tabHome: "ಮುಖಪುಟ",
+        tabHelp: "ಸಹಾಯ",
+        tabSos: "ಎಸ್ಒಎಸ್",
+        tabKid: "ಮಗು",
+        tabMap: "ನಕ್ಷೆ"
+      }
+    };
+
+    // --- MELA GRAPH DATA (Coordinates in scaled 500x320 SVG space) ---
+    const MELA_JUNCTIONS = [
+      { id: 0, name: "Main Gate", x: 45, y: 70, zoneKey: "Main Gate" },
+      { id: 1, name: "Market Chowk", x: 175, y: 80, zoneKey: "Market Chowk" },
+      { id: 2, name: "Sangam Ghat", x: 435, y: 120, zoneKey: "Sangam Ghat" },
+      { id: 3, name: "Police Junction", x: 260, y: 160, zoneKey: "Police Junction" },
+      { id: 4, name: "Hospital Camp", x: 380, y: 260, zoneKey: "Hospital Camp" },
+      { id: 5, name: "North Bridge", x: 320, y: 55, zoneKey: "North Bridge" },
+      { id: 6, name: "Parking Zone", x: 80, y: 240, zoneKey: "Parking Zone" },
+      { id: 7, name: "Shelter Area", x: 220, y: 265, zoneKey: "Shelter Area" },
+      { id: 8, name: "Gate 4", x: 440, y: 200, zoneKey: "Gate 4" }
+    ];
+
+    // Roads connecting junctions
+    const MELA_ROADS = [
+      [0, 1], // Main Gate <-> Market Chowk
+      [1, 5], // Market Chowk <-> North Bridge
+      [5, 2], // North Bridge <-> Sangam Ghat
+      [1, 3], // Market Chowk <-> Police Jn
+      [0, 6], // Main Gate <-> Parking Zone
+      [6, 7], // Parking Zone <-> Shelter Area
+      [7, 3], // Shelter Area <-> Police Jn
+      [3, 4], // Police Jn <-> Hospital Camp
+      [2, 8], // Sangam Ghat <-> Gate 4
+      [8, 4]  // Gate 4 <-> Hospital Camp
+    ];
+
+    // Services positioned near junctions
+    const MELA_SERVICES = [
+      { id: "t1", name: "Public Restroom 12", type: "Toilet", nodeId: 1, distOffset: 35 },
+      { id: "t2", name: "Bio-Toilet Cluster B", type: "Toilet", nodeId: 6, distOffset: 45 },
+      { id: "w1", name: "Purified Water Booth 4", type: "Water", nodeId: 1, distOffset: 25 },
+      { id: "w2", name: "Ganga Jal Filter Station", type: "Water", nodeId: 2, distOffset: 60 },
+      { id: "m1", name: "First Aid Post #3", type: "Medical", nodeId: 1, distOffset: 40 },
+      { id: "m2", name: "Central Mela Hospital", type: "Medical", nodeId: 4, distOffset: 15 },
+      { id: "p1", name: "Sector 4 Police Post", type: "Police", nodeId: 3, distOffset: 20 },
+      { id: "p2", name: "Entry Security Booth", type: "Police", nodeId: 0, distOffset: 15 },
+      { id: "s1", name: "Pilgrim Rain Shelter 7", type: "Shelter", nodeId: 7, distOffset: 30 },
+      { id: "s2", name: "Night Rest Pavilion", type: "Shelter", nodeId: 6, distOffset: 50 }
+    ];
+
+    // ===================================================================
+    // 1. DIJKSTRA PATHFINDING & GRAPH SERVICE
+    // ===================================================================
+    class GraphService {
+      static euclideanDistance(nodeA, nodeB) {
+        const dx = nodeA.x - nodeB.x;
+        const dy = nodeA.y - nodeB.y;
+        return Math.hypot(dx, dy);
+      }
+
+      // Crowd level multipliers:
+      // Pilgrim: green 1, yellow 2, red 6
+      // Ambulance: green 1, yellow 1.5, red 3
+      static getMultiplier(zoneName, mode = 'pilgrim') {
+        const count = DroneService.counts[zoneName] || 150;
+        let level = 'green';
+        if (count >= 400) level = 'red';
+        else if (count >= 200) level = 'yellow';
+
+        if (mode === 'ambulance') {
+          if (level === 'red') return 3.0;
+          if (level === 'yellow') return 1.5;
+          return 1.0;
+        } else {
+          if (level === 'red') return 6.0;
+          if (level === 'yellow') return 2.0;
+          return 1.0;
+        }
+      }
+
+      static findShortestPath(startId, targetId, mode = 'pilgrim') {
+        const n = MELA_JUNCTIONS.length;
+        const dist = Array(n).fill(Infinity);
+        const prev = Array(n).fill(null);
+        const visited = Array(n).fill(false);
+
+        dist[startId] = 0;
+
+        // Build adjacency
+        const adj = Array.from({ length: n }, () => []);
+        for (const [u, v] of MELA_ROADS) {
+          const baseD = this.euclideanDistance(MELA_JUNCTIONS[u], MELA_JUNCTIONS[v]);
+          adj[u].push({ to: v, dist: baseD });
+          adj[v].push({ to: u, dist: baseD });
+        }
+
+        for (let i = 0; i < n; i++) {
+          let u = -1;
+          let minDist = Infinity;
+          for (let j = 0; j < n; j++) {
+            if (!visited[j] && dist[j] < minDist) {
+              minDist = dist[j];
+              u = j;
+            }
+          }
+
+          if (u === -1 || u === targetId) break;
+          visited[u] = true;
+
+          for (const edge of adj[u]) {
+            const v = edge.to;
+            if (!visited[v]) {
+              // Edge cost = distance * worse crowd multiplier of endpoints
+              const multU = this.getMultiplier(MELA_JUNCTIONS[u].zoneKey, mode);
+              const multV = this.getMultiplier(MELA_JUNCTIONS[v].zoneKey, mode);
+              const worstMult = Math.max(multU, multV);
+              const alt = dist[u] + (edge.dist * worstMult);
+
+              if (alt < dist[v]) {
+                dist[v] = alt;
+                prev[v] = u;
+              }
+            }
+          }
+        }
+
+        // Reconstruct path
+        const path = [];
+        let curr = targetId;
+        while (curr !== null) {
+          path.unshift(curr);
+          curr = prev[curr];
+        }
+
+        return {
+          path: path[0] === startId ? path : [],
+          cost: dist[targetId]
+        };
+      }
+    }
+
+    // ===================================================================
+    // 2. DRONE SERVICE (CROWD DENSITY & SIMULATION)
+    // ===================================================================
+    class DroneService {
+      static counts = {
+        "Main Gate": 160,
+        "Market Chowk": 420, // starts red for realism
+        "Sangam Ghat": 490,  // starts red
+        "Parking Zone": 180,
+        "Police Junction": 270,
+        "North Bridge": 310,
+        "Shelter Area": 140,
+        "Hospital Camp": 90,
+        "Gate 4": 150
+      };
+
+      static lastUpdated = Date.now();
+      static timer = null;
+
+      static init() {
+        const saved = localStorage.getItem("kumbh_crowd_counts");
+        if (saved) {
+          try { this.counts = JSON.parse(saved); } catch (e) {}
+        }
+        this.renderGrid();
+        this.startSimulator();
+      }
+
+      static startSimulator() {
+        if (this.timer) clearInterval(this.timer);
+        this.timer = setInterval(() => {
+          // slight random fluctuation
+          for (const zone in this.counts) {
+            const delta = Math.floor((Math.random() * 21) - 10);
+            this.counts[zone] = Math.max(50, Math.min(650, this.counts[zone] + delta));
+          }
+          this.lastUpdated = Date.now();
+          this.save();
+          this.renderGrid();
+          App.updateAmbulanceRoute();
+          App.updateCrowdAlertBanner();
+        }, 5000);
+      }
+
+      static updateFromDrone(zoneCounts) {
+        Object.assign(this.counts, zoneCounts);
+        this.lastUpdated = Date.now();
+        this.save();
+        this.renderGrid();
+        App.updateAmbulanceRoute();
+        App.updateCrowdAlertBanner();
+      }
+
+      static save() {
+        localStorage.setItem("kumbh_crowd_counts", JSON.stringify(this.counts));
+      }
+
+      static getLevel(count) {
+        if (count >= 400) return { label: "Red", css: "level-red" };
+        if (count >= 200) return { label: "Yellow", css: "level-yellow" };
+        return { label: "Green", css: "level-green" };
+      }
+
+      static renderGrid() {
+        const container = document.getElementById("crowd-grid-3x3");
+        if (!container) return;
+        container.innerHTML = "";
+
+        const zoneKeys = [
+          "Main Gate", "Market Chowk", "Sangam Ghat",
+          "Parking Zone", "Police Junction", "North Bridge",
+          "Shelter Area", "Hospital Camp", "Gate 4"
+        ];
+
+        zoneKeys.forEach(name => {
+          const count = this.counts[name] || 0;
+          const { label, css } = this.getLevel(count);
+          const cell = document.createElement("div");
+          cell.className = `crowd-cell ${css}`;
+          cell.innerHTML = `
+            <div class="crowd-cell-name">${name}</div>
+            <div class="crowd-cell-status">${label}</div>
+            <div class="crowd-cell-count">${count} ppl</div>
+          `;
+          container.appendChild(cell);
+        });
+
+        const statusText = document.getElementById("drone-status-text");
+        if (statusText) {
+          const secAgo = Math.max(1, Math.floor((Date.now() - this.lastUpdated) / 1000));
+          statusText.textContent = `Live from drone | ${secAgo}s ago`;
+        }
+      }
+    }
+
+    // ===================================================================
+    // 3. KID BAND SERVICE (ESP32 BLE & SIMULATOR)
+    // ===================================================================
+    class BandService {
+      static child = {
+        name: "Riya",
+        age: 6,
+        battery: 82,
+        x: 175,
+        y: 110,
+        meetingX: 175,
+        meetingY: 105,
+        safeRadius: 100, // metres
+        lastSeen: Date.now(),
+        isOutside: false
+      };
+
+      static simTimer = null;
+      static audioCtx = null;
+
+      static init() {
+        this.renderRadar();
+        this.startSimulator();
+      }
+
+      static startSimulator() {
+        if (this.simTimer) clearInterval(this.simTimer);
+        this.simTimer = setInterval(() => {
+          // Subtle natural wandering around meeting point
+          const driftX = (Math.random() - 0.5) * 8;
+          const driftY = (Math.random() - 0.5) * 8;
+          this.child.x = Math.max(40, Math.min(310, this.child.x + driftX));
+          this.child.y = Math.max(30, Math.min(180, this.child.y + driftY));
+          this.child.lastSeen = Date.now();
+          this.evaluateGeofence();
+          this.renderRadar();
+        }, 2500);
+      }
+
+      static simulateWander() {
+        // Force move outside the current safe radius
+        this.child.x = this.child.meetingX + (this.child.safeRadius * 0.9) + 40;
+        this.child.y = this.child.meetingY + 30;
+        this.evaluateGeofence();
+        this.renderRadar();
+        App.showToast("Simulated: Child wandered outside safe zone!");
+      }
+
+      static simulatePanic() {
+        this.triggerPanicUI();
+      }
+
+      static triggerPanicUI() {
+        document.getElementById("panic-modal").classList.add("active");
+        this.playAlertTone();
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 600]);
+      }
+
+      static dismissPanic() {
+        document.getElementById("panic-modal").classList.remove("active");
+      }
+
+      static evaluateGeofence() {
+        const dx = this.child.x - this.child.meetingX;
+        const dy = this.child.y - this.child.meetingY;
+        const dist = Math.round(Math.hypot(dx, dy));
+        const alertBanner = document.getElementById("kid-geofence-alert");
+        const alertText = document.getElementById("kid-alert-text");
+
+        if (dist > this.child.safeRadius) {
+          if (!this.child.isOutside) {
+            this.child.isOutside = true;
+            this.playAlertTone();
+            if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+          }
+          if (alertBanner && alertText) {
+            alertBanner.style.display = "block";
+            alertText.textContent = `${this.child.name} moved outside the safe zone — ${dist} m from meeting point!`;
+          }
+        } else {
+          this.child.isOutside = false;
+          if (alertBanner) alertBanner.style.display = "none";
+        }
+
+        const lastSeenEl = document.getElementById("kid-last-seen");
+        if (lastSeenEl) lastSeenEl.textContent = "just now";
+      }
+
+      static playAlertTone() {
+        try {
+          if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(880, this.audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(440, this.audioCtx.currentTime + 0.4);
+          gain.gain.setValueAtTime(0.2, this.audioCtx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.4);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + 0.45);
+        } catch (e) {
+          // Audio autoplay permissions guard
+        }
+      }
+
+      static ringBand() {
+        App.showToast(`Transmitting high-pitch chime to ${this.child.name}'s wristband...`);
+        this.playAlertTone();
+      }
+
+      static renderRadar() {
+        const svg = document.getElementById("kid-radar-svg");
+        if (!svg) return;
+
+        const cx = 175, cy = 105;
+        const scale = 0.55; // scale pixel radius
+        const rPixels = this.child.safeRadius * scale;
+
+        svg.innerHTML = `
+          <!-- Meeting Center Grid -->
+          <circle cx="${cx}" cy="${cy}" r="${rPixels}" fill="rgba(64, 192, 87, 0.15)" stroke="#2B8A3E" stroke-width="2" stroke-dasharray="4,4" />
+          <circle cx="${cx}" cy="${cy}" r="4" fill="#1B1F3B" />
+          <text x="${cx}" y="${cy - 8}" font-size="10" font-weight="700" fill="#1B1F3B" text-anchor="middle">Meeting Point</text>
+          
+          <!-- Child Marker -->
+          <circle cx="${this.child.x}" cy="${this.child.y}" r="8" fill="${this.child.isOutside ? 'var(--sos-red)' : '#2B8A3E'}" stroke="#FFFFFF" stroke-width="2">
+            <animate attributeName="r" values="7;10;7" dur="1.5s" repeatCount="indefinite" />
+          </circle>
+          <text x="${this.child.x}" y="${this.child.y + 18}" font-size="11" font-weight="800" fill="#212529" text-anchor="middle">${this.child.name}</text>
+        `;
+      }
+
+      // Web Bluetooth API Integration Hook
+      static async connectRealBand() {
+        if (!navigator.bluetooth) {
+          alert("Web Bluetooth is not supported on this browser or platform. Staying in Simulator mode.");
+          return;
+        }
+        try {
+          const device = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: "KumbhBand" }],
+            optionalServices: ["0000ffe0-0000-1000-8000-00805f9b34fb"]
+          });
+          const server = await device.gatt.connect();
+          const service = await server.getPrimaryService("0000ffe0-0000-1000-8000-00805f9b34fb");
+          const characteristic = await service.getCharacteristic("0000ffe1-0000-1000-8000-00805f9b34fb");
+          
+          await characteristic.startNotifications();
+          characteristic.addEventListener("characteristicvaluechanged", (event) => {
+            const raw = new TextDecoder().decode(event.target.value);
+            // Format: "x,y,battery,panic"
+            const parts = raw.trim().split(",");
+            if (parts.length >= 4) {
+              BandService.child.x = parseFloat(parts[0]);
+              BandService.child.y = parseFloat(parts[1]);
+              BandService.child.battery = parseInt(parts[2]);
+              document.getElementById("kid-battery-level").textContent = `${parts[2]}%`;
+              if (parts[3] === "1") {
+                BandService.triggerPanicUI();
+              }
+              BandService.evaluateGeofence();
+              BandService.renderRadar();
+            }
+          });
+          document.getElementById("kid-band-status").textContent = "ESP32 BLE Paired";
+          App.showToast("Real ESP32 Kumbh Band Connected!");
+        } catch (err) {
+          App.showToast("BLE Pairing cancelled or failed. Using simulator.");
+        }
+      }
+    }
+
+    // ===================================================================
+    // 4. MAP SVG RENDERER (OFFLINE ROAD NETWORK)
+    // ===================================================================
+    class MapRenderer {
+      static activeRoutePath = [];
+
+      static renderMelaMap(highlightServiceId = null) {
+        const svg = document.getElementById("mela-svg-map");
+        if (!svg) return;
+
+        let roadsSvg = "";
+        for (const [u, v] of MELA_ROADS) {
+          const n1 = MELA_JUNCTIONS[u];
+          const n2 = MELA_JUNCTIONS[v];
+          roadsSvg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#D1C4B5" stroke-width="12" stroke-linecap="round"/>`;
+          roadsSvg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#FAF6EE" stroke-width="8" stroke-linecap="round"/>`;
+        }
+
+        // Draw active dotted route if available
+        let routeSvg = "";
+        if (this.activeRoutePath.length > 1) {
+          let points = "";
+          for (const nodeId of this.activeRoutePath) {
+            const node = MELA_JUNCTIONS[nodeId];
+            points += `${node.x},${node.y} `;
+          }
+          routeSvg = `<polyline points="${points.trim()}" fill="none" stroke="var(--sos-red)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,6"/>`;
+        }
+
+        // Nodes
+        let nodesSvg = "";
+        MELA_JUNCTIONS.forEach(node => {
+          const count = DroneService.counts[node.zoneKey] || 100;
+          let color = "#40C057";
+          if (count >= 400) color = "var(--sos-red)";
+          else if (count >= 200) color = "#FAB005";
+
+          nodesSvg += `
+            <g transform="translate(${node.x}, ${node.y})">
+              <circle r="12" fill="${color}" stroke="#FFFFFF" stroke-width="2.5" />
+              <text y="22" font-size="9" font-weight="700" fill="#212529" text-anchor="middle">${node.name}</text>
+            </g>
+          `;
+        });
+
+        // User Position Pin (default node 1 - Market Chowk)
+        const userNode = MELA_JUNCTIONS[1];
+        const userPin = `
+          <g transform="translate(${userNode.x}, ${userNode.y - 12})">
+            <circle cx="0" cy="0" r="7" fill="#1B1F3B" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="0" y="-10" font-size="9" font-weight="900" fill="#1B1F3B" text-anchor="middle">YOU</text>
+          </g>
+        `;
+
+        svg.innerHTML = roadsSvg + routeSvg + nodesSvg + userPin;
+      }
+    }
+
+    // ===================================================================
+    // 5. APPLICATION CONTROLLER
+    // ===================================================================
+    const App = {
+      lang: "en",
+      userNodeId: 1, // Market Chowk
+      selectedFilter: "Toilet",
+      selectedService: null,
+      isSimulatedOffline: false,
+      sosQueue: [],
+      holdTimer: null,
+      holdProgress: 0,
+
+      init() {
+        this.loadStorage();
+        this.setupNavigation();
+        this.setupSOSHoldButton();
+        this.setupOnlineListeners();
+        this.setupServiceWorker();
+        this.populateDropdowns();
+        
+        DroneService.init();
+        BandService.init();
+
+        this.applyLanguage(this.lang);
+        this.filterHelp("Toilet");
+        this.updateAmbulanceRoute();
+        this.updateCrowdAlertBanner();
+        MapRenderer.renderMelaMap();
+      },
+
+      loadStorage() {
+        const q = localStorage.getItem("kumbh_sos_queue");
+        if (q) {
+          try { this.sosQueue = JSON.parse(q); } catch (e) {}
+        }
+        const savedPhone = localStorage.getItem("kumbh_family_phone");
+        if (savedPhone) {
+          document.getElementById("cfg-family-phone").value = savedPhone;
+          document.getElementById("sos-family-contact-display").textContent = savedPhone;
+        }
+        this.renderSosQueue();
+      },
+
+      setupNavigation() {
+        // Tab switching
+        document.querySelectorAll(".tab-item").forEach(tab => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("data-tab");
+            this.navigateTo(target);
+          });
+        });
+
+        // Home SOS quick launch
+        document.getElementById("home-sos-btn").addEventListener("click", () => {
+          this.navigateTo("screen-sos");
+        });
+
+        // Slider
+        const slider = document.getElementById("safe-zone-slider");
+        slider.addEventListener("input", (e) => {
+          const val = parseInt(e.target.value);
+          BandService.child.safeRadius = val;
+          document.getElementById("safe-zone-val").textContent = `${val} m`;
+          BandService.evaluateGeofence();
+          BandService.renderRadar();
+        });
+
+        // Language Select
+        document.getElementById("lang-switch").addEventListener("change", (e) => {
+          this.applyLanguage(e.target.value);
+        });
+
+        // Settings modal open
+        document.getElementById("btn-open-settings").addEventListener("click", () => {
+          this.toggleSettings(true);
+        });
+
+        // Family phone edit
+        document.getElementById("cfg-family-phone").addEventListener("change", (e) => {
+          const phone = e.target.value.trim();
+          localStorage.setItem("kumbh_family_phone", phone);
+          document.getElementById("sos-family-contact-display").textContent = phone;
+          App.showToast("Family contact saved!");
+        });
+
+        // Ambulance start/dest change
+        document.getElementById("amb-start-node").addEventListener("change", () => this.updateAmbulanceRoute());
+        document.getElementById("amb-dest-node").addEventListener("change", () => this.updateAmbulanceRoute());
+      },
+
+      navigateTo(screenId, options = {}) {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add("active");
+
+        // Update Nav Tabs
+        document.querySelectorAll(".tab-item").forEach(t => {
+          if (t.getAttribute("data-tab") === screenId) t.classList.add("active");
+          else t.classList.remove("active");
+        });
+
+        if (screenId === "screen-help") {
+          MapRenderer.renderMelaMap();
+        }
+
+        if (screenId === "screen-map" && options.focusAmbulance) {
+          const ambCard = document.querySelector("#screen-map .card");
+          if (ambCard) ambCard.scrollIntoView({ behavior: 'smooth' });
+        }
+      },
+
+      applyLanguage(langKey) {
+        this.lang = langKey;
+        const dict = TRANSLATIONS[langKey] || TRANSLATIONS.en;
+        document.getElementById("txt-app-title").textContent = dict.appTitle;
+        document.getElementById("txt-greeting").textContent = dict.greeting;
+        document.getElementById("txt-offline-sub").textContent = dict.offlineSub;
+        document.getElementById("txt-emergency-sos").textContent = dict.emergencySos;
+        document.getElementById("txt-tile-help").textContent = dict.tileHelp;
+        document.getElementById("txt-tile-kid").textContent = dict.tileKid;
+        document.getElementById("txt-tile-crowd").textContent = dict.tileCrowd;
+        document.getElementById("txt-tile-ambulance").textContent = dict.tileAmb;
+        document.getElementById("txt-lost-title").textContent = dict.lostTitle;
+
+        document.getElementById("tab-txt-home").textContent = dict.tabHome;
+        document.getElementById("tab-txt-help").textContent = dict.tabHelp;
+        document.getElementById("tab-txt-sos").textContent = dict.tabSos;
+        document.getElementById("tab-txt-kid").textContent = dict.tabKid;
+        document.getElementById("tab-txt-map").textContent = dict.tabMap;
+
+        this.updateNetworkPill();
+      },
+
+      // =================================================================
+      // SOS BUTTON WITH 1.5s HOLD & QUEUE LOGIC
+      // =================================================================
+      setupSOSHoldButton() {
+        const btn = document.getElementById("btn-send-sos");
+        const progressCircle = document.getElementById("sos-progress-circle");
+        const totalCircumference = 603; // 2 * pi * 96
+        const holdDuration = 1500; // 1.5 seconds
+        let startTime = 0;
+
+        const startHold = (e) => {
+          e.preventDefault();
+          this.holdProgress = 0;
+          startTime = performance.now();
+          if (navigator.vibrate) navigator.vibrate(50);
+
+          const step = (now) => {
+            const elapsed = now - startTime;
+            const frac = Math.min(1, elapsed / holdDuration);
+            const offset = totalCircumference - (frac * totalCircumference);
+            progressCircle.style.strokeDashoffset = offset;
+
+            if (frac >= 1) {
+              this.triggerSOS();
+              resetHold();
+            } else {
+              this.holdTimer = requestAnimationFrame(step);
+            }
+          };
+          this.holdTimer = requestAnimationFrame(step);
+        };
+
+        const resetHold = () => {
+          if (this.holdTimer) cancelAnimationFrame(this.holdTimer);
+          this.holdTimer = null;
+          progressCircle.style.strokeDashoffset = totalCircumference;
+        };
+
+        btn.addEventListener("mousedown", startHold);
+        btn.addEventListener("mouseup", resetHold);
+        btn.addEventListener("mouseleave", resetHold);
+        btn.addEventListener("touchstart", startHold);
+        btn.addEventListener("touchend", resetHold);
+        btn.addEventListener("touchcancel", resetHold);
+      },
+
+      triggerSOS() {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+
+        const lat = 25.4358;
+        const lon = 81.8463;
+        const family = document.getElementById("cfg-family-phone").value.trim() || "+919876543210";
+        const message = `SOS! Need help. Location: https://maps.google.com/?q=${lat},${lon} near Market Chowk, Kumbh Mela.`;
+        
+        const isOffline = !navigator.onLine || this.isSimulatedOffline;
+
+        const sosItem = {
+          id: Date.now(),
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          location: "25.4358 N, 81.8463 E",
+          status: isOffline ? "Queued" : "Sent",
+          recipients: `Police 100, Ambulance 108, ${family}`
+        };
+
+        this.sosQueue.unshift(sosItem);
+        localStorage.setItem("kumbh_sos_queue", JSON.stringify(this.sosQueue));
+        this.renderSosQueue();
+
+        if (isOffline) {
+          this.showToast("Network unavailable. SOS queued on device! Will send when online.");
+        } else {
+          // Open SMS Intent with pre-filled numbers
+          window.location.href = `sms:${family}?body=${encodeURIComponent(message)}`;
+          this.showToast("SOS sent via SMS broadcast!");
+        }
+      },
+
+      renderSosQueue() {
+        const container = document.getElementById("sos-queue-list");
+        if (!container) return;
+        if (this.sosQueue.length === 0) {
+          container.innerHTML = `<div style="font-size:0.75rem; color:var(--text-muted);">No emergency dispatches recorded.</div>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div style="font-size: 0.76rem; font-weight: 700; margin-bottom: 6px;">SOS History:</div>
+          ${this.sosQueue.slice(0, 3).map(item => `
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; padding: 4px 0;">
+              <span>${item.timestamp} &bull; ${item.location}</span>
+              <span class="badge-pill ${item.status === 'Sent' ? 'badge-green' : 'badge-yellow'}">${item.status}</span>
+            </div>
+          `).join('')}
+        `;
+      },
+
+      flushQueuedSOS() {
+        if (this.sosQueue.some(i => i.status === "Queued")) {
+          this.sosQueue.forEach(i => { if (i.status === "Queued") i.status = "Sent"; });
+          localStorage.setItem("kumbh_sos_queue", JSON.stringify(this.sosQueue));
+          this.renderSosQueue();
+          this.showToast("Network restored! Queued SOS messages successfully dispatched.");
+        }
+      },
+
+      // =================================================================
+      // ONLINE / OFFLINE STATUS
+      // =================================================================
+      setupOnlineListeners() {
+        window.addEventListener("online", () => {
+          this.updateNetworkPill();
+          this.flushQueuedSOS();
+        });
+        window.addEventListener("offline", () => {
+          this.updateNetworkPill();
+        });
+      },
+
+      updateNetworkPill() {
+        const pill = document.getElementById("network-pill");
+        const dict = TRANSLATIONS[this.lang] || TRANSLATIONS.en;
+        const isOffline = !navigator.onLine || this.isSimulatedOffline;
+
+        if (isOffline) {
+          pill.className = "status-pill offline";
+          pill.textContent = dict.offlineUsingSaved;
+        } else {
+          pill.className = "status-pill";
+          pill.textContent = dict.offlineReady;
+        }
+      },
+
+      toggleSimulatedOffline() {
+        this.isSimulatedOffline = !this.isSimulatedOffline;
+        const btn = document.getElementById("btn-toggle-offline");
+        if (this.isSimulatedOffline) {
+          btn.textContent = "Disable Offline Simulation";
+          btn.classList.add("active");
+          this.showToast("Airplane mode simulated. All features using local cache.");
+        } else {
+          btn.textContent = "Simulate Airplane Mode";
+          btn.classList.remove("active");
+          this.flushQueuedSOS();
+        }
+        this.updateNetworkPill();
+      },
+
+      // =================================================================
+      // NEAREST HELP ROUTING (DIJKSTRA)
+      // =================================================================
+      filterHelp(category, chipElement) {
+        this.selectedFilter = category;
+        if (chipElement) {
+          document.querySelectorAll(".filter-chips .chip").forEach(c => c.classList.remove("active"));
+          chipElement.classList.add("active");
+        }
+
+        const filtered = MELA_SERVICES.filter(s => s.type === category);
+        const listContainer = document.getElementById("nearby-services-list");
+        if (!listContainer) return;
+        listContainer.innerHTML = "";
+
+        // Calculate path distance from user's current junction to service junction
+        const calculated = filtered.map(svc => {
+          const res = GraphService.findShortestPath(this.userNodeId, svc.nodeId, "pilgrim");
+          const totalMetres = Math.round(res.cost * 1.4) + svc.distOffset; // scale to realistic metres
+          return { ...svc, distanceMetres: totalMetres, path: res.path };
+        });
+
+        calculated.sort((a, b) => a.distanceMetres - b.distanceMetres);
+
+        if (calculated.length > 0) {
+          this.selectedService = calculated[0];
+          document.getElementById("help-service-name").textContent = this.selectedService.name;
+          const walkMin = Math.max(1, Math.round(this.selectedService.distanceMetres / 70));
+          document.getElementById("help-service-place").textContent = `${MELA_JUNCTIONS[this.selectedService.nodeId].name} | ${walkMin} min walk`;
+          document.getElementById("help-service-dist").textContent = this.selectedService.distanceMetres >= 1000 
+            ? `${(this.selectedService.distanceMetres/1000).toFixed(1)} km` 
+            : `${this.selectedService.distanceMetres} m`;
+        }
+
+        calculated.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "service-item";
+          row.innerHTML = `
+            <div>
+              <div style="font-weight:700; font-size:0.88rem;">${item.name}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">${MELA_JUNCTIONS[item.nodeId].name}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800; font-size:0.88rem; color:var(--header-indigo);">${item.distanceMetres} m</div>
+              <div style="font-size:0.68rem; color:#2B8A3E; cursor:pointer;" onclick="App.selectSpecificService('${item.id}')">Select →</div>
+            </div>
+          `;
+          listContainer.appendChild(row);
+        });
+      },
+
+      selectSpecificService(serviceId) {
+        const svc = MELA_SERVICES.find(s => s.id === serviceId);
+        if (!svc) return;
+        const res = GraphService.findShortestPath(this.userNodeId, svc.nodeId, "pilgrim");
+        this.selectedService = { ...svc, path: res.path, distanceMetres: Math.round(res.cost * 1.4) + svc.distOffset };
+        document.getElementById("help-service-name").textContent = svc.name;
+        document.getElementById("help-service-place").textContent = MELA_JUNCTIONS[svc.nodeId].name;
+        document.getElementById("help-service-dist").textContent = `${this.selectedService.distanceMetres} m`;
+        this.startWalkingRoute();
+      },
+
+      startWalkingRoute() {
+        if (!this.selectedService) return;
+        const res = GraphService.findShortestPath(this.userNodeId, this.selectedService.nodeId, "pilgrim");
+        MapRenderer.activeRoutePath = res.path;
+        MapRenderer.renderMelaMap();
+        this.showToast(`Route mapped along calm roads (${this.selectedService.distanceMetres} m). Avoiding red zones.`);
+      },
+
+      // =================================================================
+      // AMBULANCE ROUTING (DIJKSTRA WITH LOWER RED PENALTY)
+      // =================================================================
+      updateAmbulanceRoute() {
+        const startSelect = document.getElementById("amb-start-node");
+        const destSelect = document.getElementById("amb-dest-node");
+        if (!startSelect || !destSelect) return;
+
+        const startId = parseInt(startSelect.value);
+        const destId = parseInt(destSelect.value);
+
+        const res = GraphService.findShortestPath(startId, destId, "ambulance");
+        const pathNames = res.path.map(id => MELA_JUNCTIONS[id].name);
+        
+        const pathDisplay = document.getElementById("amb-path-display");
+        if (pathDisplay) {
+          pathDisplay.textContent = pathNames.join(" → ") || "No path found";
+        }
+
+        // Automatic warning check if Ghat or Market is red
+        const warningEl = document.getElementById("amb-path-warning");
+        const ghatCount = DroneService.counts["Sangam Ghat"] || 0;
+        if (ghatCount >= 400 && !res.path.includes(2)) {
+          warningEl.style.display = "block";
+          warningEl.textContent = "Avoids the red zone at Sangam Ghat.";
+        } else {
+          warningEl.style.display = "none";
+        }
+      },
+
+      previewAmbulanceOnMap() {
+        const startId = parseInt(document.getElementById("amb-start-node").value);
+        const destId = parseInt(document.getElementById("amb-dest-node").value);
+        const res = GraphService.findShortestPath(startId, destId, "ambulance");
+        MapRenderer.activeRoutePath = res.path;
+        this.navigateTo("screen-help");
+        MapRenderer.renderMelaMap();
+        this.showToast("Ambulance priority route drawn on offline map.");
+      },
+
+      updateCrowdAlertBanner() {
+        const alertBanner = document.getElementById("home-crowd-alert");
+        const adviceEl = document.getElementById("crowd-pilgrim-advice");
+        const redZones = [];
+
+        for (const zone in DroneService.counts) {
+          if (DroneService.counts[zone] >= 400) redZones.push(zone);
+        }
+
+        if (redZones.length > 0) {
+          const text = `Crowd alert: ${redZones.join(" and ")} ${redZones.length > 1 ? 'are' : 'is'} full. Diverting movement to Gate 4 and Parking Zone.`;
+          if (alertBanner) alertBanner.textContent = text;
+          if (adviceEl) adviceEl.textContent = `${redZones.join(" & ")} reached red threshold. Pilgrims with seniors are advised to rest at Sector 4 Shelter.`;
+        } else {
+          if (alertBanner) alertBanner.textContent = "All sectors normal. Flow is steady at Sangam Ghat.";
+        }
+      },
+
+      // =================================================================
+      // 10-SECOND GUIDED DEMO
+      // =================================================================
+      runGuidedDemo() {
+        this.toggleSettings(false);
+        this.showToast("Starting 10-second multi-system demo...");
+
+        // Step 1 (0s): Trigger Ghat Red Surge
+        setTimeout(() => {
+          DroneService.updateFromDrone({ "Sangam Ghat": 520, "Market Chowk": 430 });
+          this.navigateTo("screen-map");
+          this.showToast("Step 1/4: Drone reports Sangam Ghat crowd SURGE (Red level).");
+        }, 500);
+
+        // Step 2 (3s): Show ambulance path changing
+        setTimeout(() => {
+          this.updateAmbulanceRoute();
+          this.previewAmbulanceOnMap();
+          this.showToast("Step 2/4: Dijkstra reroutes ambulance to bypass red zones.");
+        }, 3000);
+
+        // Step 3 (6s): Kid Wanders outside Safe Zone
+        setTimeout(() => {
+          this.navigateTo("screen-kid");
+          BandService.simulateWander();
+          this.showToast("Step 3/4: Child moved 140m away — Geofence alert activated!");
+        }, 6000);
+
+        // Step 4 (9s): Airplane Mode + Offline SOS Queue
+        setTimeout(() => {
+          this.navigateTo("screen-sos");
+          this.isSimulatedOffline = true;
+          this.updateNetworkPill();
+          this.triggerSOS();
+          this.showToast("Step 4/4: Offline SOS automatically stored in device queue.");
+        }, 9000);
+      },
+
+      populateDropdowns() {
+        const ambStart = document.getElementById("amb-start-node");
+        const ambDest = document.getElementById("amb-dest-node");
+        const adminZone = document.getElementById("admin-zone-select");
+
+        MELA_JUNCTIONS.forEach(j => {
+          const opt1 = new Option(j.name, j.id);
+          const opt2 = new Option(j.name, j.id);
+          const opt3 = new Option(j.name, j.name);
+          if (ambStart) ambStart.add(opt1);
+          if (ambDest) ambDest.add(opt2);
+          if (adminZone) adminZone.add(opt3);
+        });
+
+        // Defaults: Main Gate (0) to Hospital Camp (4)
+        if (ambStart) ambStart.value = "0";
+        if (ambDest) ambDest.value = "4";
+      },
+
+      adminSetCount() {
+        const zone = document.getElementById("admin-zone-select").value;
+        const count = parseInt(document.getElementById("admin-zone-count").value);
+        if (!isNaN(count)) {
+          DroneService.updateFromDrone({ [zone]: count });
+          this.showToast(`Updated ${zone} to ${count} persons.`);
+        }
+      },
+
+      alertVolunteers() {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        this.showToast("Notification broadcasted to 14 nearest Bharat Scouts & Police volunteers.");
+      },
+
+      showLostFoundInfo() {
+        alert("Lost & Found Center:\nSector 3 Central Camp (Near Mela Administrative Tower).\nHelpline: 1920\nRFID wristband scanning available at all Police booths.");
+      },
+
+      toggleSettings(open) {
+        const sheet = document.getElementById("settings-sheet");
+        if (open) sheet.classList.add("open");
+        else sheet.classList.remove("open");
+      },
+
+      showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.style.display = "block";
+        setTimeout(() => { toast.style.display = "none"; }, 3500);
+      },
+
+      // =================================================================
+      // SERVICE WORKER (STANDALONE CACHE INJECTION)
+      // =================================================================
+      setupServiceWorker() {
+        if ('serviceWorker' in navigator) {
+          const swCode = `
+            const CACHE_NAME = 'kumbh-rakshak-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const blob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Service worker fallback for data URIs / sandbox environments
+          });
+        }
+      }
+    };
+
+    // Initialize App when DOM is ready
+    window.addEventListener("DOMContentLoaded", () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>
